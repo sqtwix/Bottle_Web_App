@@ -10,7 +10,7 @@ def my_form():
     mail = request.forms.get('ADRESS')
     name = request.forms.get('NAME')
 
-    # словарь для хранения почта-пароль
+    # словарь для хранения: ключ - почта, значение - пароль
     questions = {}
 
     # Проверка заполненгсти
@@ -48,7 +48,7 @@ def my_form():
     if not is_valid_domain(mail):
         return "Error. Невалидный домен. Он должне быть из списка: ru, com, net, org, edu, gov, mil, info, biz, site, tech, io, uk, de, fr, jp, cn"
 
-    questions[mail] = question 
+    questions[mail] = [name, question]
     
     pdb.set_trace()
 
