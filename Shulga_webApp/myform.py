@@ -1,6 +1,7 @@
 ﻿from bottle import post, request
 import re
 from datetime import date
+import pdb
 
 @post('/home', method='post')
 def my_form():
@@ -8,6 +9,9 @@ def my_form():
     question = request.forms.get("QUEST")
     mail = request.forms.get('ADRESS')
     name = request.forms.get('NAME')
+
+    # словарь для хранения почта-пароль
+    questions = {}
 
     # Проверка заполненгсти
     if not name:
@@ -35,13 +39,18 @@ def my_form():
     # $ - конец строки
 
     # Регулярное выржание для почты
-    email_pattern = r'^[a-zA-Z0-9][a-zA-Z0-9._%+-]{0,62}@[a-zA-Z0-9][a-zA-Z0-9.-]{0,62}\.[a-zA-Z]{2,}$'
+    email_pattern = r'^[a-zA-Z0-9][a-zA-Z0-9._%+-]{0,62}@[a-zA-Z0-9][a-zA-Z0-9-]{1,62}\.[a-zA-Z]{2,}$'
+    name_pattern = r'^[a-zA-Z]'
 
     if not re.match(email_pattern, mail):
         return "Error: невалидная почта. Образец валидной username@example.com"
     
     if not is_valid_domain(mail):
         return "Error. Невалидный домен. Он должне быть из списка: ru, com, net, org, edu, gov, mil, info, biz, site, tech, io, uk, de, fr, jp, cn"
+
+    questions[mail] = question 
+    
+    pdb.set_trace()
 
     return f"Thanks {name}! The answer will be sent to the mail {mail}. Access date: {today}" 
 
