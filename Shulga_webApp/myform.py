@@ -2,6 +2,10 @@
 import re
 from datetime import date
 import pdb
+import json
+import os
+
+JSON_FILE = 'questions.json'
 
 @post('/home', method='post')
 def my_form():
@@ -48,11 +52,64 @@ def my_form():
     if not is_valid_domain(mail):
         return "Error. Невалидный домен. Он должне быть из списка: ru, com, net, org, edu, gov, mil, info, biz, site, tech, io, uk, de, fr, jp, cn"
 
-    questions[mail] = [name, question]
-    
     pdb.set_trace()
 
+    # Проверка валидности вопроса
+    valid, msg = is_question_valid(question)
+    if not valid:
+        return f"Error: {msg}"
+
+    # Загрузка существующих данных
+    data = load_questions()
+
+    if mail in data:
+        # data[mail] = [имя, [список вопросов]]
+        existing_name, questions_list = data[mail]
+        if existing_name != name:
+            data[mail][0] = name
+        # Добавляем вопрос, если его ещё нет
+        if question.lower() not in questions_list:
+            questions_list.append(question.lower())
+        else:
+            return "Вы уже задали этот вопрос!"
+    else:
+        # Новая запись: [имя, [вопрос]]
+        data[mail] = [name, [question]]
+
+    # Сохраняем обновлённые данные
+    save_questions(data)
+
+    # Загрузка существующих данных
+    data = load_questions()
+
+
+    questions[mail] = [name, question]
+    
+    # pdb.set_trace()
+
     return f"Thanks {name}! The answer will be sent to the mail {mail}. Access date: {today}" 
+
+# ДОП ФУНКЦИИ
+
+def load_questions():
+    """Загружает данные из JSON-файла. Если файла нет, возвращает пустой словарь."""
+    if os.path.exists(JSON_FILE):
+        with open(JSON_FILE, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    return {}
+
+def save_questions(data):
+    """Сохраняет данные в JSON-файл."""
+    with open(JSON_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=4)
+
+def is_question_valid(question):
+    """Проверяет вопрос: длина > 3 и не состоит только из цифр."""
+    if len(question) <= 3:
+        return False, "Вопрос должен содержать более 3 символов."
+    if question.isdigit():
+        return False, "Вопрос не может состоять только из цифр."
+    return True, ""
 
 # Дополнительная функция для проверки валидности домена
 def is_valid_domain(email):
